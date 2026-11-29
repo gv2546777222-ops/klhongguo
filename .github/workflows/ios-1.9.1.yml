@@ -1,0 +1,59 @@
+name: Build Hongguo iOS 1.9.1
+on:
+  push:
+    branches: [ios-1.9.1-build]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  device:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Assemble pinned iOS source
+        run: |
+          curl --fail --location --retry 3 --max-time 180 https://github.com/gv2546777222-ops/klhongguo/releases/download/v1.4.13/Hongguo-iOS-1.4.13-source.zip -o base.zip
+          echo '32ee8cedeafd0adbe10edaf2e231db93684128b35a9fd208da07faa28f57e959  base.zip' | shasum -a 256 -c
+          echo '9cbd958f4b35406ba649c897fdd40836e78a32285172b6e9c0b3988255038fde  ios-1.9.1-overlay.zip' | shasum -a 256 -c
+          unzip -q base.zip
+          unzip -oq ios-1.9.1-overlay.zip
+      - name: Build and verify arm64 device IPA
+        working-directory: hongguo-ios
+        run: |
+          xcodebuild -version
+          npm install --global pnpm@11.25.0
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm test
+          bash scripts/build-ios.sh device
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hongguo-iOS-1.9.1-device
+          path: |
+            hongguo-ios/artifacts/Hongguo-iOS-1.9.1-unsigned.ipa
+            hongguo-ios/docs/ipa-manifest.json
+          if-no-files-found: error
+      - name: Build and launch on an iPhone simulator
+        working-directory: hongguo-ios
+        run: |
+          bash scripts/build-ios.sh simulator
+          ios_udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,ds in json.load(sys.stdin)["devices"].items() if "SimRuntime.iOS-" in k for d in ds if d["name"].startswith("iPhone")))')
+          xcrun simctl boot "$ios_udid"
+          xcrun simctl bootstatus "$ios_udid" -b
+          xcrun simctl install "$ios_udid" .cache/release-simulator/Build/Products/Release-iphonesimulator/App.app
+          xcrun simctl launch "$ios_udid" local.hongguo.ios
+          sleep 3
+          xcrun simctl io "$ios_udid" screenshot artifacts/iphone-home.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hongguo-iOS-1.9.1-simulator
+          path: |
+            hongguo-ios/artifacts/Hongguo-iOS-1.9.1-simulator.zip
+            hongguo-ios/artifacts/iphone-home.png
+          if-no-files-found: error
