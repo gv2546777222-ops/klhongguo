@@ -1,4 +1,4 @@
-name: Build Hongguo iOS 1.9.1
+name: Build Hongguo iOS 2.0.0
 on:
   push:
     branches: [ios-1.9.1-build]
@@ -21,10 +21,10 @@ jobs:
           curl --fail --location --retry 3 --max-time 180 https://github.com/gv2546777222-ops/klhongguo/releases/download/v1.4.13/Hongguo-iOS-1.4.13-source.zip -o base.zip
           echo '32ee8cedeafd0adbe10edaf2e231db93684128b35a9fd208da07faa28f57e959  base.zip' | shasum -a 256 -c
           echo '9cbd958f4b35406ba649c897fdd40836e78a32285172b6e9c0b3988255038fde  ios-1.9.1-overlay.zip' | shasum -a 256 -c
-          echo '839c9dec7689ccdda17d6d048dd6c15072670043647d1c2921c205f40e051631  ios-1.9.1-playback-fix.zip' | shasum -a 256 -c
+          echo 'd2d483b2f35d6c4c3e4fb51a7efd298408bfd3815d69e41969b950c2e954d29a  ios-2.0.0-overlay.zip' | shasum -a 256 -c
           unzip -q base.zip
           unzip -oq ios-1.9.1-overlay.zip
-          unzip -oq ios-1.9.1-playback-fix.zip
+          unzip -oq ios-2.0.0-overlay.zip
       - name: Build and verify arm64 device IPA
         working-directory: hongguo-ios
         run: |
@@ -35,8 +35,8 @@ jobs:
           bash scripts/build-ios.sh device
       - uses: actions/upload-artifact@v4
         with:
-          name: Hongguo-iOS-1.9.1-device
+          name: Hongguo-iOS-2.0.0-device
           path: |
-            hongguo-ios/artifacts/Hongguo-iOS-1.9.1-unsigned.ipa
+            hongguo-ios/artifacts/Hongguo-iOS-2.0.0-unsigned.ipa
             hongguo-ios/docs/ipa-manifest.json
           if-no-files-found: error
