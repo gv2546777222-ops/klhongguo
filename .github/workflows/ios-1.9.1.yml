@@ -21,7 +21,7 @@ jobs:
           curl --fail --location --retry 3 --max-time 180 https://github.com/gv2546777222-ops/klhongguo/releases/download/v1.4.13/Hongguo-iOS-1.4.13-source.zip -o base.zip
           echo '32ee8cedeafd0adbe10edaf2e231db93684128b35a9fd208da07faa28f57e959  base.zip' | shasum -a 256 -c
           echo '9cbd958f4b35406ba649c897fdd40836e78a32285172b6e9c0b3988255038fde  ios-1.9.1-overlay.zip' | shasum -a 256 -c
-          echo 'd2d483b2f35d6c4c3e4fb51a7efd298408bfd3815d69e41969b950c2e954d29a  ios-2.0.0-overlay.zip' | shasum -a 256 -c
+          echo '0a0582cdfbac8ecc57b6bf3ca789caff178e22752368e81a941fda56c75c99ad  ios-2.0.0-overlay.zip' | shasum -a 256 -c
           unzip -q base.zip
           unzip -oq ios-1.9.1-overlay.zip
           unzip -oq ios-2.0.0-overlay.zip
